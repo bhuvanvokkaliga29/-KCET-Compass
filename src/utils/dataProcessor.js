@@ -57,13 +57,17 @@ export async function loadData() {
 }
 
 export function getCutoffForCategory(record, category) {
+  if (!record || !record.cutoffs) return null;
   const val = record.cutoffs[category];
   if (val === null || val === undefined || val === '--') return null;
-  return typeof val === 'string' ? parseInt(val) : val;
+  const parsed = typeof val === 'string' ? parseInt(val, 10) : val;
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 export function calculateProbability(rank, cutoff) {
-  if (cutoff === null || cutoff === undefined) return null;
+  if (!Number.isFinite(rank) || rank <= 0 || !Number.isFinite(cutoff) || cutoff <= 0) {
+    return null;
+  }
   const ratio = rank / cutoff;
   if (ratio <= 0.5) return 98;
   if (ratio <= 0.7) return 92;
@@ -109,13 +113,15 @@ export function getProbabilityColor(category) {
 }
 
 export function calculateTrend(records) {
+  if (!Array.isArray(records) || records.length < 2) {
+    return { trend: 'stable', label: 'No Trend Data', icon: '→' };
+  }
   const sorted = [...records].sort((a, b) => a.year - b.year);
-  if (sorted.length < 2) return { trend: 'stable', label: 'No Trend Data', icon: '→' };
   
   const cutoffs = sorted.map(r => {
     // Try to get GM cutoff to judge general trend for this branch
-    return r.cutoffs['GM'] || r.cutoffs['1G'] || Object.values(r.cutoffs)[0];
-  }).filter(c => c !== null && c !== undefined);
+    return r.cutoffs?.['GM'] || r.cutoffs?.['1G'] || Object.values(r.cutoffs || {})[0];
+  }).filter(c => typeof c === 'number' && Number.isFinite(c) && c > 0);
   
   if (cutoffs.length < 2) return { trend: 'stable', label: 'Stable', icon: '→' };
   
