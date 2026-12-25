@@ -42,7 +42,7 @@
 ### Utilities & Processing
 - **CSV Parsing**: PapaParse for rapid and reliable in-browser data processing.
 - **PDF Generation**: jsPDF & jsPDF-AutoTable for client-side document creation.
-- **Data Conversion**: Python (used offline for parsing original KCET PDFs).
+- **Data Conversion**: Python (used offline for parsing original PDFs).
 
 ---
 
